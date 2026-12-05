@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Versi: v0.3 (pilihan A: jawapan PYD dibuka secara eksplisit, tiada IC/kata laluan) -->
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
@@ -136,7 +137,7 @@ const LABEL = {5:"Cemerlang",4:"Baik",3:"Sederhana",2:"Memuaskan",1:"Lemah"};
 const JENIS = ["", "Semakan Bahan", "Temu Bual", "Pemerhatian", "Lain-lain"];
 
 let S = {user:"", items:[], pyds:[]};
-let ui = {tab:"kompetensi", form:null, sel:""};
+let ui = {tab:"kompetensi", form:null, sel:"", open:""};
 const timers = {};
 
 // ---------- util ----------
@@ -384,6 +385,7 @@ document.addEventListener("click", e => {
   else if(a === "print") window.print();
   else if(a === "csvAll") csvAll();
   else if(a === "csvOne") csvOne(p);
+  else if(a === "jw-open"){ ui.open = b.dataset.id; render(); }
   else if(a === "jw-gen") jwGen(+b.dataset.no);
   else if(a === "jw-save") jwSave(+b.dataset.no);
   else if(a === "jw-ai") jwAnalyse(+b.dataset.no);
@@ -411,20 +413,10 @@ document.addEventListener("submit", e => {
 document.addEventListener("change", e => handleField(e, "change"));
 document.addEventListener("input", e => handleField(e, "input"));
 
-function pickPyd(p){ return {id:p.id, nama:p.nama, jawatan:p.jawatan, gred:p.gred, tempat:p.tempat, tahun:p.tahun, pp1:p.pp1, pp2:p.pp2, catatan:p.catatan}; }
-function queueKb(p){
-  debounce("kb" + p.id, () => persist(() => call("saveKb", p.id, p.keberhasilan.map(r => ({...r})))), 600);
-}
-function queueSkor(p, no){
-  const v = p.skor[no] || {};
-  debounce("s" + p.id + no, () => persist(() => call("saveSkor", p.id, no,
-    {skor: v.skor, bukti: v.bukti || "", jenis: v.jenis || "", nota: v.nota || ""})), 500);
-}
-
 function handleField(e, type){
   const t = e.target;
   if(t.id === "pydSelect"){
-    if(type === "change"){ ui.sel = t.value; ui.form = null; render(); }
+    if(type === "change"){ ui.sel = t.value; ui.form = null; ui.open = ""; render(); }
     return;
   }
   const live = !(t.tagName === "SELECT" || t.type === "radio");
@@ -447,6 +439,15 @@ function handleField(e, type){
     debounce("pyd" + p.id, () => persist(() => call("savePyd", pickPyd(p))), 600);
   }
 }
+function pickPyd(p){ return {id:p.id, nama:p.nama, jawatan:p.jawatan, gred:p.gred, tempat:p.tempat, tahun:p.tahun, pp1:p.pp1, pp2:p.pp2, catatan:p.catatan}; }
+function queueKb(p){
+  debounce("kb" + p.id, () => persist(() => call("saveKb", p.id, p.keberhasilan.map(r => ({...r})))), 600);
+}
+function queueSkor(p, no){
+  const v = p.skor[no] || {};
+  debounce("s" + p.id + no, () => persist(() => call("saveSkor", p.id, no,
+    {skor: v.skor, bukti: v.bukti || "", jenis: v.jenis || "", nota: v.nota || ""})), 500);
+}
 function refreshItem(p, no){
   const st = itemState(p.skor[no]);
   const card = $("#it" + no);
@@ -463,7 +464,7 @@ function refreshKb(p){
 
 // ---------- eksport CSV (setempat) ----------
 function download(name, text){
-  const url = URL.createObjectURL(new Blob(["\uFEFF" + text], {type:"text/csv;charset=utf-8"}));
+  const url = URL.createObjectURL(new Blob(["﻿" + text], {type:"text/csv;charset=utf-8"}));
   const a = document.createElement("a");
   a.href = url; a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
@@ -494,7 +495,16 @@ function jwKey(no){ return ui.sel + "|" + no; }
 function readMarkah(no){ const v = $("#jwm" + no).value; return v === "" ? null : parseInt(v, 10); }
 function jwStore(no, patch){ const k = jwKey(no); S.jw[k] = {...(S.jw[k] || {}), ...patch}; return S.jw[k]; }
 function renderAI(p){
-  let h = `<div class="notice"><strong>Penting:</strong> PYD menetapkan markah sendiri. Cadangan AI hanya rujukan. Markah muktamad dimasukkan oleh penilai dalam tab Kompetensi. Jangan tulis nama, nombor kad pengenalan atau nama organisasi dalam jawapan PYD.</div>`;
+  // Jawapan hanya dipaparkan selepas penilai membuka PYD ini secara eksplisit (tukar PYD akan menutupnya)
+  if(ui.open !== p.id){
+    $("#content").innerHTML = `<section class="card">
+      <h2 style="margin:0">${esc(p.nama)}</h2>
+      <p class="muted">Jawapan bertulis PYD ini tidak dipaparkan sehingga anda membukanya. Pastikan ini PYD yang betul.</p>
+      <button class="primary" data-act="jw-open" data-id="${esc(p.id)}">Buka jawapan PYD ini</button>
+    </section>`;
+    return;
+  }
+  let h = `<div class="notice"><strong>Jawapan untuk: ${esc(p.nama)}</strong><br><strong>Penting:</strong> PYD menetapkan markah sendiri. Cadangan AI hanya rujukan. Markah muktamad dimasukkan oleh penilai dalam tab Kompetensi. Jangan tulis nama, nombor kad pengenalan atau nama organisasi dalam jawapan PYD.</div>`;
   h += S.items.map(it => {
     const j = S.jw[jwKey(it.no)] || {};
     const a = j.analisis;
