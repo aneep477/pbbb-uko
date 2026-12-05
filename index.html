@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem Penilaian PBPPP - Pensyarah</title>
+<style>
+:root{--navy:#0b3d6e;--navy2:#08305a;--ink:#1b1f29;--muted:#4b5563;--line:#d7dde6;--bg:#f3f5f8;--ok:#136b3a;--warn:#8a4b00;--bad:#a4161a;--focus:#ffbf47}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--ink);background:var(--bg)}
+a:focus,button:focus,input:focus,select:focus,textarea:focus{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:8px 12px;z-index:9}
+.skip:focus{left:8px;top:8px}
+.top{background:var(--navy);color:#fff;border-bottom:4px solid #f0b400}
+.top .in{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top h1{margin:0;font-size:20px;font-weight:600}
+.top .sub{font-size:13px;opacity:.9}
+.top .who{font-size:13px;opacity:.9}
+.crumb{max-width:1180px;margin:0 auto;padding:10px 20px 0;font-size:14px;color:var(--muted)}
+main{max-width:1180px;margin:0 auto;padding:12px 20px 32px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:18px;color:var(--navy)}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.grid2{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}}
+button{font:inherit;padding:9px 16px;border-radius:4px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;min-height:40px}
+button:hover{background:#eef3f9}
+button.primary{background:var(--navy);color:#fff}
+button.primary:hover{background:var(--navy2)}
+button.danger{border-color:var(--bad);color:var(--bad)}
+button.small{min-height:32px;padding:4px 10px;font-size:14px}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #8b95a5;border-radius:4px;width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+label{display:block;font-size:15px;font-weight:600;margin:10px 0 4px}
+.hint{font-weight:400;color:var(--muted);font-size:13px}
+.status{font-size:14px;color:var(--ok);margin-left:auto}
+.status.err{color:var(--bad);font-weight:600}
+.notice{background:#fff8e6;border:1px solid #e8b04a;border-radius:4px;padding:12px 14px;font-size:15px;margin-bottom:16px}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tab{border:0;border-bottom:4px solid transparent;border-radius:0;background:none;color:var(--muted);padding:10px 16px;min-height:0;font-weight:600}
+.tab.active{color:var(--navy);border-bottom-color:var(--navy)}
+.legend{font-size:15px}
+.dimh{margin:22px 0 6px;font-size:19px;color:var(--navy);border-bottom:1px solid var(--line);padding-bottom:4px}
+.elh{font-weight:700;color:var(--muted);margin:14px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.03em}
+.item{border:1px solid var(--line);border-left:6px solid #aab4c3;border-radius:6px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.item.done{border-left-color:var(--ok)}
+.item.flag{border-left-color:#d98a00}
+.kod{font-weight:700;color:var(--navy)}
+.badge{display:inline-block;font-size:13px;padding:2px 10px;border-radius:3px;background:#eef2f7;color:var(--muted);white-space:nowrap}
+.badge.ok{background:#e4f4ea;color:var(--ok)}
+.badge.warn{background:#fdf0d5;color:var(--warn)}
+.qs{background:#f6f8fb;border-radius:4px;padding:8px 16px;font-size:15px;margin:10px 0}
+.qs li{margin:4px 0}
+.scale{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.scale label{display:inline-flex;align-items:center;gap:6px;border:1px solid #8b95a5;border-radius:4px;padding:6px 12px;cursor:pointer;margin:0;font-weight:400;font-size:15px}
+.scale label:has(input:checked){border-color:var(--navy);background:#e7eef8;font-weight:700}
+.scale input{width:auto;margin:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:14px;background:#f6f8fb}
+.kpi{font-size:28px;font-weight:700;color:var(--navy)}
+.kpi-card{margin:0}
+ul.plain{margin:4px 0 10px;padding-left:22px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.print-only{display:none}
+footer{font-size:13px;color:var(--muted);text-align:center;padding:14px 20px 28px;border-top:1px solid var(--line);margin-top:24px}
+@media print{
+  .no-print,#pydCard,#tabs,.notice,#empty,footer,.top .who{display:none!important}
+  body{background:#fff}.card{border:none;padding:0}
+  .print-only{display:block}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Langkau ke kandungan utama</a>
+<header class="top">
+  <div class="in">
+    <div>
+      <h1>Sistem Penilaian Bersepadu PBPPP</h1>
+      <div class="sub">Pegawai Perkhidmatan Pendidikan (Pensyarah) · Borang Skor dan Keberhasilan</div>
+    </div>
+    <div class="who" id="who"></div>
+  </div>
+</header>
+<div class="crumb" id="crumb">Laman Utama</div>
+
+<main id="main">
+  <div class="notice">
+    <strong>Rujukan Taklimat:</strong> PP1 dan PP2 boleh berbincang berkaitan prestasi PYD tetapi tidak berbincang pemberian skor PYD.
+    Markah Keberhasilan ditetapkan bersama PYD, PP1 dan PP2. Maklumat ini adalah sulit.
+  </div>
+
+  <section class="card" id="pydCard">
+    <div class="row between">
+      <h2 style="margin:0">Pegawai Yang Dinilai (PYD)</h2>
+      <span class="status" id="status" role="status" aria-live="polite"></span>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label for="pydSelect" class="sr-only" style="margin:0;min-width:120px">Pilih PYD</label>
+      <select id="pydSelect" style="max-width:520px;flex:1"></select>
+      <button class="primary" data-act="new">Tambah PYD</button>
+      <button id="btnEdit" data-act="edit">Ubah maklumat</button>
+    </div>
+    <div id="pydForm" class="card" style="margin:16px 0 0" hidden></div>
+  </section>
+
+  <section class="card muted" id="empty">Sila pilih atau tambah PYD untuk mula.</section>
+
+  <section id="work" hidden>
+    <nav class="tabs no-print" id="tabs" aria-label="Bahagian penilaian"></nav>
+    <div id="content"></div>
+  </section>
+
+  <section class="card no-print">
+    <h2>Eksport</h2>
+    <p class="muted">Data disimpan dalam Google Sheet. Eksport di bawah hanya menjana fail CSV pada komputer anda.</p>
+    <button data-act="csvAll">Muat turun ringkasan semua PYD (CSV)</button>
+  </section>
+</main>
+<footer>
+  Maklumat sulit. Dilindungi di bawah Akta Perlindungan Data Peribadi 2010. Jangan kongsi skrin atau eksport tanpa kebenaran.
+  Alat bantu ini tidak menggantikan Borang Skor dan Borang Keberhasilan rasmi.
+</footer>
+
+<script>
+const DIMS = [
+  {kod:"D1", nama:"Profesionalisme", w:30},
+  {kod:"D2", nama:"Pelibatan", w:10},
+  {kod:"D3", nama:"Kemahiran (Fungsional Pensyarah)", w:60}
+];
+const LABEL = {5:"Cemerlang",4:"Baik",3:"Sederhana",2:"Memuaskan",1:"Lemah"};
+const JENIS = ["", "Semakan Bahan", "Temu Bual", "Pemerhatian", "Lain-lain"];
+
+let S = {user:"", items:[], pyds:[]};
+let ui = {tab:"kompetensi", form:null, sel:""};
+const timers = {};
+
+// ---------- util ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1 = x => x == null ? "—" : x.toFixed(1);
+const call = (fn, ...args) => new Promise((res, rej) =>
+  google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+const errMsg = e => (e && e.message) ? e.message.replace(/^Error: /, "") : String(e);
+function setStatus(msg, err){
+  const el = $("#status");
+  el.textContent = msg;
+  el.className = "status" + (err ? " err" : "");
+}
+function nowTxt(){ return new Date().toLocaleTimeString("ms-MY", {hour:"2-digit", minute:"2-digit"}); }
+function persist(p){ // p: fungsi yang mengembalikan Promise
+  setStatus("Menyimpan…");
+  return p().then(() => setStatus("Disimpan pada " + nowTxt()))
+            .catch(e => setStatus("Gagal menyimpan: " + errMsg(e), true));
+}
+function debounce(key, fn, ms = 500){ clearTimeout(timers[key]); timers[key] = setTimeout(fn, ms); }
+function cur(){ return S.pyds.find(p => p.id === ui.sel) || null; }
+function blank5(){ return [1,2,3,4,5].map(() => ({sasaran:"", ukuran:"", pencapaian:"", markah:"", bukti:""})); }
+
+function itemState(v){
+  if(!(v && v.skor >= 1)) return {cls:"", badgeCls:"", text:"Belum dinilai"};
+  if(!(v.bukti || "").trim()) return {cls:"flag", badgeCls:"warn", text:"Skor ada, tiada bukti"};
+  return {cls:"done", badgeCls:"ok", text:"Dinilai, ada bukti"};
+}
+function kbStat(p){
+  const m = p.keberhasilan.map(r => parseFloat(r.markah)).filter(x => !isNaN(x));
+  return {avg: m.length ? m.reduce((a,b)=>a+b,0)/m.length : null,
+          n: p.keberhasilan.filter(r => (r.sasaran || "").trim()).length};
+}
+function stats(p){
+  const dims = DIMS.map(d => {
+    const items = S.items.filter(i => i.dim === d.kod);
+    const sc = items.map(i => p.skor[i.no] && p.skor[i.no].skor).filter(x => x >= 1);
+    const avg = sc.length ? sc.reduce((a,b)=>a+b,0)/sc.length : null;
+    return {...d, n:items.length, dinilai:sc.length, avg, pct: avg == null ? null : avg/5*100};
+  });
+  const kb = kbStat(p);
+  return {
+    dims, kbAvg: kb.avg, sasaran: kb.n,
+    wj: dims.every(d => d.avg != null) ? dims.reduce((s,d) => s + d.pct * d.w / 100, 0) : null,
+    belum: S.items.filter(i => !(p.skor[i.no] && p.skor[i.no].skor >= 1)).length,
+    tiadaBukti: S.items.filter(i => p.skor[i.no] && p.skor[i.no].skor >= 1 && !(p.skor[i.no].bukti || "").trim()).length
+  };
+}
+
+// ---------- muat data ----------
+async function init(){
+  try{
+    const d = await call("getAll");
+    S.user = d.user; S.items = d.items;
+    S.pyds = d.pyds.map(x => ({...x, skor:{}, keberhasilan:[]}));
+    d.skor.forEach(r => {
+      const p = S.pyds.find(q => q.id === r.pyd_id);
+      if(p) p.skor[r.no] = {skor:r.skor, bukti:r.bukti, jenis:r.jenis, nota:r.nota};
+    });
+    S.pyds.forEach(p => {
+      const rows = d.kb.filter(k => k.pyd_id === p.id).sort((a,b) => a.idx - b.idx)
+        .map(k => ({sasaran:k.sasaran, ukuran:k.ukuran, pencapaian:k.pencapaian, markah:k.markah, bukti:k.bukti}));
+      p.keberhasilan = rows.length ? rows : blank5();
+    });
+    S.jw = {};
+    (d.jawapan || []).forEach(j => { S.jw[j.pyd_id + "|" + j.no] = {soalan:j.soalan, jawapan:j.jawapan, analisis:j.analisis, cadangan:j.cadangan, markahPyd:j.markahPyd}; });
+    if(S.pyds.length && !ui.sel) ui.sel = S.pyds[0].id;
+    $("#who").textContent = "Log masuk: " + S.user;
+    render();
+    setStatus("Data dimuat pada " + nowTxt());
+  }catch(e){
+    $("#empty").textContent = "Gagal memuat data: " + errMsg(e);
+    $("#empty").classList.add("err");
+  }
+}
+
+// ---------- render ----------
+function render(){
+  renderTop(); renderForm();
+  const p = cur();
+  $("#empty").hidden = !!p;
+  $("#work").hidden = !p;
+  $("#btnEdit").hidden = !p;
+  $("#crumb").textContent = p ? "Laman Utama › " + p.nama : "Laman Utama";
+  if(!p){ $("#content").innerHTML = ""; $("#tabs").innerHTML = ""; return; }
+  renderTabs();
+  ({kompetensi: renderKompetensi, keberhasilan: renderKeberhasilan, ai: renderAI, ringkasan: renderRingkasan})[ui.tab](p);
+}
+function renderTop(){
+  $("#pydSelect").innerHTML = `<option value="">-- pilih PYD --</option>` + S.pyds.map(p =>
+    `<option value="${p.id}" ${p.id === ui.sel ? "selected" : ""}>${esc(p.nama)}${p.tahun ? " (" + esc(p.tahun) + ")" : ""}</option>`).join("");
+}
+function renderForm(){
+  const box = $("#pydForm");
+  if(!ui.form){ box.hidden = true; box.innerHTML = ""; return; }
+  const v = ui.form === "new" ? {} : (cur() || {});
+  const fld = (n, l, ph="", req=false) => `<div><label for="f_${n}">${l}</label>
+    <input id="f_${n}" name="${n}" value="${esc(v[n] || "")}" placeholder="${esc(ph)}" ${req ? "required" : ""}></div>`;
+  box.hidden = false;
+  box.innerHTML = `<h2>${ui.form === "new" ? "Tambah PYD baharu" : "Ubah maklumat PYD"}</h2>
+    <form id="pydFormEl">
+      <div class="grid">
+        ${fld("nama","Nama PYD *","",true)}${fld("jawatan","Jawatan","Pensyarah")}${fld("gred","Gred")}
+        ${fld("tempat","Tempat bertugas / kod agensi")}${fld("tahun","Tahun penilaian","2026")}
+        ${fld("pp1","Nama PP1")}${fld("pp2","Nama PP2")}
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="primary" type="submit">Simpan</button>
+        <button type="button" data-act="cancel">Batal</button>
+        ${ui.form !== "new" ? '<button type="button" class="danger" data-act="delpyd" style="margin-left:auto">Padam PYD ini</button>' : ""}
+      </div>
+    </form>`;
+}
+function renderTabs(){
+  const tabs = [["kompetensi","Kompetensi (26 item)"],["keberhasilan","Keberhasilan"],["ai","Soal Jawab (AI)"],["ringkasan","Ringkasan dan Cetak"]];
+  $("#tabs").innerHTML = tabs.map(([k,l]) =>
+    `<button class="tab ${ui.tab === k ? "active" : ""}" data-act="tab" data-tab="${k}" ${ui.tab === k ? 'aria-current="page"' : ""}>${l}</button>`).join("");
+}
+function itemCard(p, it){
+  const v = p.skor[it.no] || {};
+  const st = itemState(v);
+  return `<div class="item ${st.cls}" id="it${it.no}">
+    <div class="row between">
+      <div><span class="kod">${it.kod}</span> <strong>${esc(it.nama)}</strong> <span class="muted">(no. ${it.no})</span></div>
+      <span class="badge ${st.badgeCls}" data-st="${it.no}">${st.text}</span>
+    </div>
+    <div class="muted">${esc(it.hurai)}</div>
+    <ul class="qs">${it.q.map(q => `<li>${esc(q)}</li>`).join("")}</ul>
+    <fieldset style="border:0;padding:0;margin:0">
+      <legend style="font-weight:600;font-size:15px">Skor (1 hingga 5)</legend>
+      <div class="scale">${[5,4,3,2,1].map(n => `<label><input type="radio" name="s${it.no}" value="${n}" data-k="${it.no}" data-f="skor" ${v.skor === n ? "checked" : ""}>${n} ${LABEL[n]}</label>`).join("")}</div>
+    </fieldset>
+    <label for="b${it.no}">Bukti yang dinyatakan PYD</label>
+    <textarea id="b${it.no}" data-k="${it.no}" data-f="bukti" placeholder="cth: Laporan program 12/3; e-mel pelajar 5/4">${esc(v.bukti || "")}</textarea>
+    <div class="grid2">
+      <div><label for="j${it.no}">Jenis bukti</label>
+        <select id="j${it.no}" data-k="${it.no}" data-f="jenis">${JENIS.map(o => `<option value="${o}" ${v.jenis === o ? "selected" : ""}>${o || "-- pilih --"}</option>`).join("")}</select></div>
+      <div><label for="n${it.no}">Nota PP <span class="hint">(dalaman)</span></label>
+        <input id="n${it.no}" data-k="${it.no}" data-f="nota" value="${esc(v.nota || "")}"></div>
+    </div>
+  </div>`;
+}
+function renderKompetensi(p){
+  let h = `<div class="card legend"><strong>Skala Borang Skor:</strong>
+    5 Cemerlang (sentiasa, konsisten) · 4 Baik (tidak berterusan) · 3 Sederhana (kurang mempamerkan) · 2 Memuaskan (jarang) · 1 Lemah (tidak langsung).
+    <br><span class="muted">Minta PYD nyatakan bukti terlebih dahulu, kemudian baru beri skor. Penanda aras penuh terdapat dalam Garis Panduan Instrumen.</span></div>`;
+  let lastDim = "", lastEl = "";
+  for(const it of S.items){
+    if(it.dim !== lastDim){
+      const d = DIMS.find(x => x.kod === it.dim);
+      h += `<h2 class="dimh">${d.kod} ${esc(d.nama)} <span class="badge">${d.w}%</span></h2>`;
+      lastDim = it.dim; lastEl = "";
+    }
+    if(it.el !== lastEl){ h += `<div class="elh">${esc(it.el)}</div>`; lastEl = it.el; }
+    h += itemCard(p, it);
+  }
+  $("#content").innerHTML = h;
+}
+function kbSummaryHTML(p){
+  const k = kbStat(p);
+  return `<span class="kpi" style="font-size:18px" id="kbAvg">Purata markah: ${f1(k.avg)}</span>
+    <span class="muted" id="kbCount">${k.n} sasaran diisi ${k.n < 5 ? "· minimum 5 diperlukan" : "· cukup"}</span>`;
+}
+function renderKeberhasilan(p){
+  const rows = p.keberhasilan.map((r,i) => `<tr>
+    <td>${i+1}</td>
+    <td><label class="sr-only" for="ks${i}">Sasaran ${i+1}</label><textarea id="ks${i}" data-kb="${i}" data-f="sasaran">${esc(r.sasaran)}</textarea></td>
+    <td><textarea data-kb="${i}" data-f="ukuran" aria-label="Ukuran sasaran ${i+1}">${esc(r.ukuran)}</textarea></td>
+    <td><input type="number" min="0" max="100" data-kb="${i}" data-f="pencapaian" value="${esc(r.pencapaian)}" aria-label="Pencapaian % sasaran ${i+1}" style="width:95px"></td>
+    <td><input type="number" min="0" max="100" data-kb="${i}" data-f="markah" value="${esc(r.markah)}" aria-label="Markah dipersetujui sasaran ${i+1}" style="width:95px"></td>
+    <td><textarea data-kb="${i}" data-f="bukti" aria-label="Bukti sasaran ${i+1}">${esc(r.bukti)}</textarea></td>
+    <td><button class="small danger" data-act="delkb" data-i="${i}">Buang</button></td>
+  </tr>`).join("");
+  $("#content").innerHTML = `<div class="card">
+    <h2>Sasaran Keberhasilan</h2>
+    <p class="muted">Sekurang-kurangnya 5 sasaran. <strong>Pencapaian (%)</strong> ialah data pencapaian semasa. <strong>Markah dipersetujui (0 hingga 100)</strong> ialah markah selepas penilaian profesional, dibincang bersama PYD, PP1 dan PP2.</p>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>#</th><th>Sasaran</th><th>Ukuran</th><th>Pencapaian %</th><th>Markah dipersetujui</th><th>Bukti</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <div class="row" style="margin-top:12px">
+      <button data-act="addkb">Tambah sasaran</button>
+      ${kbSummaryHTML(p)}
+    </div></div>`;
+}
+function renderRingkasan(p){
+  const s = stats(p);
+  const low = S.items.filter(it => { const v = p.skor[it.no]; return v && v.skor >= 1 && v.skor <= 2; });
+  const noEv = S.items.filter(it => { const v = p.skor[it.no]; return v && v.skor >= 1 && !(v.bukti || "").trim(); });
+  const belum = S.items.filter(it => !(p.skor[it.no] && p.skor[it.no].skor >= 1));
+  const li = arr => arr.length
+    ? `<ul class="plain">${arr.map(it => `<li><span class="kod">${it.kod}</span> ${esc(it.nama)} <span class="muted">(${it.dim})</span></li>`).join("")}</ul>`
+    : `<p class="muted">Tiada.</p>`;
+  $("#content").innerHTML = `
+  <div class="print-only">
+    <h2>Ringkasan Penilaian PBPPP: ${esc(p.nama)}</h2>
+    <p>Jawatan: ${esc(p.jawatan)} · Gred: ${esc(p.gred)} · Tempat bertugas: ${esc(p.tempat)} · Tahun: ${esc(p.tahun)}<br>PP1: ${esc(p.pp1)} · PP2: ${esc(p.pp2)}</p>
+  </div>
+  <div class="grid">
+    <div class="card kpi-card"><div class="muted">Skor kompetensi berwajaran</div><div class="kpi">${s.wj == null ? "—" : s.wj.toFixed(1) + "%"}</div></div>
+    <div class="card kpi-card"><div class="muted">Purata markah keberhasilan</div><div class="kpi">${f1(s.kbAvg)}</div></div>
+    <div class="card kpi-card"><div class="muted">Sasaran diisi</div><div class="kpi">${s.sasaran}/5</div></div>
+    <div class="card kpi-card"><div class="muted">Item belum dinilai</div><div class="kpi">${s.belum}/26</div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Mengikut dimensi</h2>
+    <table><thead><tr><th>Dimensi</th><th>Wajaran</th><th>Item dinilai</th><th>Purata (1 hingga 5)</th><th>Peratus</th></tr></thead>
+    <tbody>${s.dims.map(d => `<tr><td>${d.kod} ${esc(d.nama)}</td><td>${d.w}%</td><td>${d.dinilai}/${d.n}</td><td>${f1(d.avg)}</td><td>${d.pct == null ? "—" : d.pct.toFixed(1) + "%"}</td></tr>`).join("")}</tbody></table>
+    <p class="muted">Skor kompetensi berwajaran = jumlah (peratus dimensi × wajaran). Dikira hanya apabila semua dimensi ada skor. Formula agregat rasmi perlu disahkan dengan Borang Skor asal.</p>
+  </div>
+  <div class="card"><h2>Perlu dibincang semula</h2>
+    <h3 style="font-size:16px">Skor ada tetapi tiada bukti (${noEv.length})</h3>${li(noEv)}
+    <h3 style="font-size:16px">Skor rendah 1 hingga 2 (${low.length})</h3>${li(low)}
+    <h3 style="font-size:16px">Belum dinilai (${belum.length})</h3>${li(belum)}
+  </div>
+  <div class="card"><label for="catatan" style="margin-top:0"><h2 style="display:inline">Catatan keseluruhan</h2></label>
+    <textarea id="catatan" data-top="catatan" placeholder="Ringkasan perbincangan, komitmen PYD, tindakan susulan">${esc(p.catatan)}</textarea></div>
+  <div class="row no-print">
+    <button class="primary" data-act="print">Cetak atau simpan sebagai PDF</button>
+    <button data-act="csvOne">Muat turun butiran PYD ini (CSV)</button>
+  </div>`;
+}
+
+// ---------- tindakan ----------
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if(!b) return;
+  const a = b.dataset.act, p = cur();
+  if(a === "tab"){ ui.tab = b.dataset.tab; render(); }
+  else if(a === "new"){ ui.form = "new"; render(); }
+  else if(a === "edit"){ ui.form = "edit"; render(); }
+  else if(a === "cancel"){ ui.form = null; render(); }
+  else if(a === "delpyd"){
+    if(p && confirm(`Padam PYD "${p.nama}" dan semua skornya? Tindakan ini tidak boleh dibatalkan.`)){
+      persist(() => call("deletePyd", p.id).then(() => {
+        S.pyds = S.pyds.filter(x => x.id !== p.id);
+        ui.sel = S.pyds.length ? S.pyds[0].id : ""; ui.form = null; render();
+      }));
+    }
+  }
+  else if(a === "addkb"){ p.keberhasilan.push({sasaran:"",ukuran:"",pencapaian:"",markah:"",bukti:""}); queueKb(p); render(); }
+  else if(a === "delkb"){
+    if(p.keberhasilan.length <= 1) return;
+    p.keberhasilan.splice(+b.dataset.i, 1); queueKb(p); render();
+  }
+  else if(a === "print") window.print();
+  else if(a === "csvAll") csvAll();
+  else if(a === "csvOne") csvOne(p);
+  else if(a === "jw-gen") jwGen(+b.dataset.no);
+  else if(a === "jw-save") jwSave(+b.dataset.no);
+  else if(a === "jw-ai") jwAnalyse(+b.dataset.no);
+  else if(a === "jw-apply") jwApply(+b.dataset.no);
+});
+
+document.addEventListener("submit", e => {
+  if(e.target.id !== "pydFormEl") return;
+  e.preventDefault();
+  const data = {};
+  for(const [k,v] of new FormData(e.target)) data[k] = String(v).trim();
+  if(!data.nama){ alert("Sila isi nama PYD."); return; }
+  if(ui.form === "new"){
+    persist(() => call("savePyd", {...data, id:""}).then(id => {
+      S.pyds.push({...data, id, skor:{}, keberhasilan: blank5(), catatan:""});
+      ui.sel = id; ui.form = null; render();
+    }));
+  } else {
+    const p = cur();
+    Object.assign(p, data); ui.form = null; render();
+    persist(() => call("savePyd", pickPyd(p)));
+  }
+});
+
+document.addEventListener("change", e => handleField(e, "change"));
+document.addEventListener("input", e => handleField(e, "input"));
+
+function pickPyd(p){ return {id:p.id, nama:p.nama, jawatan:p.jawatan, gred:p.gred, tempat:p.tempat, tahun:p.tahun, pp1:p.pp1, pp2:p.pp2, catatan:p.catatan}; }
+function queueKb(p){
+  debounce("kb" + p.id, () => persist(() => call("saveKb", p.id, p.keberhasilan.map(r => ({...r})))), 600);
+}
+function queueSkor(p, no){
+  const v = p.skor[no] || {};
+  debounce("s" + p.id + no, () => persist(() => call("saveSkor", p.id, no,
+    {skor: v.skor, bukti: v.bukti || "", jenis: v.jenis || "", nota: v.nota || ""})), 500);
+}
+
+function handleField(e, type){
+  const t = e.target;
+  if(t.id === "pydSelect"){
+    if(type === "change"){ ui.sel = t.value; ui.form = null; render(); }
+    return;
+  }
+  const live = !(t.tagName === "SELECT" || t.type === "radio");
+  if(live !== (type === "input")) return;
+  const p = cur();
+  if(!p) return;
+  if(t.dataset.k !== undefined){
+    const no = +t.dataset.k;
+    const v = p.skor[no] || (p.skor[no] = {skor:null, bukti:"", jenis:"", nota:""});
+    v[t.dataset.f] = t.dataset.f === "skor" ? parseInt(t.value, 10) : t.value;
+    refreshItem(p, no);
+    queueSkor(p, no);
+  }
+  else if(t.dataset.kb !== undefined){
+    p.keberhasilan[+t.dataset.kb][t.dataset.f] = t.value;
+    refreshKb(p); queueKb(p);
+  }
+  else if(t.dataset.top !== undefined){
+    p[t.dataset.top] = t.value;
+    debounce("pyd" + p.id, () => persist(() => call("savePyd", pickPyd(p))), 600);
+  }
+}
+function refreshItem(p, no){
+  const st = itemState(p.skor[no]);
+  const card = $("#it" + no);
+  if(card) card.className = "item " + st.cls;
+  const b = document.querySelector(`[data-st="${no}"]`);
+  if(b){ b.className = "badge " + st.badgeCls; b.textContent = st.text; }
+}
+function refreshKb(p){
+  const k = kbStat(p);
+  const a = $("#kbAvg"), c = $("#kbCount");
+  if(a) a.textContent = "Purata markah: " + f1(k.avg);
+  if(c) c.textContent = `${k.n} sasaran diisi ${k.n < 5 ? "· minimum 5 diperlukan" : "· cukup"}`;
+}
+
+// ---------- eksport CSV (setempat) ----------
+function download(name, text){
+  const url = URL.createObjectURL(new Blob(["\uFEFF" + text], {type:"text/csv;charset=utf-8"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+}
+const csvRow = arr => arr.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",");
+const stamp = () => new Date().toISOString().slice(0,10);
+function csvAll(){
+  if(!S.pyds.length){ alert("Tiada PYD untuk dieksport."); return; }
+  const head = ["Nama","Jawatan","Gred","Tempat bertugas","Tahun","PP1","PP2","D1 %","D2 %","D3 %","Skor kompetensi berwajaran %","Purata keberhasilan","Sasaran diisi","Item belum dinilai","Item tiada bukti"];
+  const rows = S.pyds.map(p => {
+    const s = stats(p), f = x => x == null ? "" : x.toFixed(1);
+    return [p.nama,p.jawatan,p.gred,p.tempat,p.tahun,p.pp1,p.pp2,f(s.dims[0].pct),f(s.dims[1].pct),f(s.dims[2].pct),f(s.wj),f(s.kbAvg),s.sasaran,s.belum,s.tiadaBukti];
+  });
+  download(`ringkasan-pbppp-${stamp()}.csv`, [csvRow(head), ...rows.map(csvRow)].join("\r\n"));
+}
+function csvOne(p){
+  if(!p) return;
+  const head = ["No","Kod","Dimensi","Aspek","Skor (1-5)","Aras","Jenis bukti","Bukti","Nota PP"];
+  const rows = S.items.map(it => { const v = p.skor[it.no] || {};
+    return [it.no, it.kod, it.dim, it.nama, v.skor ?? "", v.skor ? LABEL[v.skor] : "", v.jenis || "", v.bukti || "", v.nota || ""]; });
+  const kb = p.keberhasilan.map((r,i) => [`K${i+1}`, r.sasaran, r.ukuran, r.pencapaian, r.markah, r.bukti]);
+  const lines = [csvRow(head), ...rows.map(csvRow), "", csvRow(["Sasaran","Ukuran","Pencapaian %","Markah dipersetujui","Bukti"]), ...kb.map(csvRow), "", csvRow(["Catatan", p.catatan || ""])];
+  download(`butiran-${String(p.nama).replace(/[^a-zA-Z0-9]+/g,"-")}-${stamp()}.csv`, lines.join("\r\n"));
+}
+
+// ---------- Soal jawab dan analisis AI ----------
+function jwKey(no){ return ui.sel + "|" + no; }
+function readMarkah(no){ const v = $("#jwm" + no).value; return v === "" ? null : parseInt(v, 10); }
+function jwStore(no, patch){ const k = jwKey(no); S.jw[k] = {...(S.jw[k] || {}), ...patch}; return S.jw[k]; }
+function renderAI(p){
+  let h = `<div class="notice"><strong>Penting:</strong> PYD menetapkan markah sendiri. Cadangan AI hanya rujukan. Markah muktamad dimasukkan oleh penilai dalam tab Kompetensi. Jangan tulis nama, nombor kad pengenalan atau nama organisasi dalam jawapan PYD.</div>`;
+  h += S.items.map(it => {
+    const j = S.jw[jwKey(it.no)] || {};
+    const a = j.analisis;
+    const soalan = (j.soalan && j.soalan.length)
+      ? `<ol class="qs-list">${j.soalan.map(q => `<li>${esc(q)}</li>`).join("")}</ol>`
+      : `<p class="muted">Belum ada soalan. Klik "Jana soalan (AI)".</p>`;
+    const senarai = xs => (xs && xs.length) ? xs.map(x => `<li>${esc(x)}</li>`).join("") : "<li>Tiada</li>";
+    const an = a ? `<div class="qs" style="background:#eef5ff">
+      <strong>Analisis AI</strong>
+      <p>${esc(a.ringkasan)}</p>
+      <div class="grid2">
+        <div><strong>Bukti disebut:</strong><ul class="plain">${senarai(a.bukti_disebut)}</ul></div>
+        <div><strong>Bukti kurang:</strong><ul class="plain">${senarai(a.bukti_kurang)}</ul></div>
+      </div>
+      ${a.soalan_susulan && a.soalan_susulan.length ? `<strong>Soalan susulan:</strong><ul class="plain">${senarai(a.soalan_susulan)}</ul>` : ""}
+      <p><strong>Markah PYD:</strong> ${a.markah_pyd ?? "—"} · <strong>Cadangan AI:</strong> ${a.cadangan_skor ?? "—"} (keyakinan ${a.keyakinan ?? "—"}) · <strong>Keputusan penilai:</strong> ${(p.skor[it.no] && p.skor[it.no].skor) ?? "belum"}</p>
+      <p><strong>Pandangan AI:</strong> ${a.persetujuan === "setuju" ? "Bukti menyokong markah PYD." : "Bukti berbeza dengan markah PYD."}${a.sebab_beza ? " " + esc(a.sebab_beza) : ""}</p>
+      <p class="muted">Cadangan sahaja. Markah muktamad dimasukkan oleh penilai.</p>
+      ${a.cadangan_skor ? `<button class="small" data-act="jw-apply" data-no="${it.no}">Guna cadangan AI sebagai skor penilai</button>` : ""}
+    </div>` : "";
+    return `<div class="item" id="jw${it.no}">
+      <div><span class="kod">${it.kod}</span> <strong>${esc(it.nama)}</strong> <span class="muted">(no. ${it.no})</span></div>
+      ${soalan}
+      <div class="row"><button class="small" data-act="jw-gen" data-no="${it.no}">Jana soalan (AI)</button></div>
+      <label for="jwm${it.no}">Markah yang ditetapkan PYD (1 hingga 5)</label>
+      <select id="jwm${it.no}"><option value="">-- belum ditetapkan --</option>${[5,4,3,2,1].map(n => `<option value="${n}" ${j.markahPyd === n ? "selected" : ""}>${n} ${LABEL[n]}</option>`).join("")}</select>
+      <label for="jwa${it.no}">Jawapan bertulis PYD</label>
+      <textarea id="jwa${it.no}">${esc(j.jawapan || "")}</textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="small primary" data-act="jw-save" data-no="${it.no}">Simpan jawapan</button>
+        <button class="small" data-act="jw-ai" data-no="${it.no}">Analisis AI</button>
+      </div>
+      ${an}
+    </div>`;
+  }).join("");
+  $("#content").innerHTML = h;
+}
+function jwGen(no){
+  setStatus("Menjana soalan…");
+  call("generateQuestions", no)
+    .then(q => { jwStore(no, {soalan: q}); renderAI(cur()); setStatus("Soalan dijana pada " + nowTxt()); })
+    .catch(e => setStatus("Gagal jana soalan: " + errMsg(e), true));
+}
+function jwSave(no){
+  const p = cur(), j = S.jw[jwKey(no)] || {};
+  const jawapan = $("#jwa" + no).value, markahPyd = readMarkah(no);
+  jwStore(no, {jawapan, markahPyd});
+  persist(() => call("saveJawapan", p.id, no, (j.soalan || []).join("\n"), jawapan, markahPyd));
+}
+function jwAnalyse(no){
+  const p = cur();
+  const jawapan = $("#jwa" + no).value;
+  if(!jawapan.trim()){ alert("Simpan jawapan PYD dahulu."); return; }
+  const soalan = (S.jw[jwKey(no)] || {}).soalan || [];
+  const markahPyd = readMarkah(no);
+  jwStore(no, {jawapan, markahPyd, analisis: null});
+  setStatus("Menganalisis…");
+  call("saveJawapan", p.id, no, soalan.join("\n"), jawapan, markahPyd)
+    .then(() => call("analyseJawapan", p.id, no))
+    .then(a => { jwStore(no, {analisis: a, cadangan: a.cadangan_skor}); renderAI(p); setStatus("Analisis selesai pada " + nowTxt()); })
+    .catch(e => setStatus("Gagal analisis: " + errMsg(e), true));
+}
+function jwApply(no){
+  const p = cur(), c = (S.jw[jwKey(no)] || {}).cadangan;
+  if(!c) return;
+  if(!confirm(`Guna skor ${c} sebagai skor penilai untuk item ini?`)) return;
+  const v = p.skor[no] = {...(p.skor[no] || {bukti:"", jenis:"", nota:""}), skor: c};
+  persist(() => call("saveSkor", p.id, no, {skor: c, bukti: v.bukti || "", jenis: v.jenis || "", nota: v.nota || ""}));
+  renderAI(p);
+}
+
+init();
+</script>
+</body>
+</html>
